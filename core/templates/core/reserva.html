@@ -1,0 +1,12 @@
+{% extends "core/publico.html" %}
+{% block conteudo %}
+<div class="card card-body text-center qr">
+<h1 class="h4">{% if a.status == "CANCELADO" %}Horário cancelado{% else %}Horário marcado{% endif %}</h1>
+<p>{{ a.servico }} com {{ a.profissional }}<br>{{ a.inicio|date:"d/m/Y H:i" }}, R$ {{ a.valor }}</p>
+{% if pago %}<p class="text-success">Pagamento confirmado.</p>
+{% elif qr %}{% if demo %}<div class="alert alert-warning">QR de demonstração: não faça o pagamento.</div>{% endif %}
+<div>{{ qr|safe }}</div><label for="c" class="mt-2">Pix copia e cola</label><textarea id="c" class="form-control" rows="4" readonly>{{ copia }}</textarea>
+<p class="small mt-2">A confirmação é feita pelo estabelecimento.</p>
+{% elif a.status != "CANCELADO" %}<p>Pagamento no local.</p>{% endif %}
+<a href="{% url 'agendar' %}">Marcar outro horário</a></div>
+{% endblock %}

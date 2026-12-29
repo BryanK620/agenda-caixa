@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% block conteudo %}
+<h1 class="h4 mb-3">Painel</h1>
+<div class="row g-3 mb-4">
+<div class="col-sm-6 col-xl-3"><div class="card card-body kpi" style="background:#0d6fd8">Agendamentos hoje<strong class="fs-2">{{ n_hoje }}</strong></div></div>
+<div class="col-sm-6 col-xl-3"><div class="card card-body kpi" style="background:#d81b60">Agendamentos amanhã<strong class="fs-2">{{ n_amanha }}</strong></div></div>
+<div class="col-sm-6 col-xl-3"><div class="card card-body kpi" style="background:#b86e00">Profissionais ativos<strong class="fs-2">{{ n_prof }}</strong></div></div>
+<div class="col-sm-6 col-xl-3"><div class="card card-body kpi" style="background:#0a7d38">Faturamento do dia<strong class="fs-2">R$ {{ fat_dia }}</strong><small>No mês: R$ {{ fat_mes }}</small></div></div>
+</div>
+<div class="card card-body mb-4"><h2 class="h6">Agendamentos e atendimentos</h2>
+<p class="small"><span class="text-primary">■</span> Agendados <span class="text-success ms-2">■</span> Concluídos</p>
+<div class="barras">{% for m in grafico %}<div title="{{ m.total }} agendados, {{ m.feitos }} concluídos"><i class="bg-primary" style="height:{{ m.h1 }}%"></i><i class="bg-success" style="height:{{ m.h2 }}%"></i></div>{% endfor %}</div>
+<div class="d-flex gap-3 small text-center">{% for m in grafico %}<span class="flex-fill">{{ m.nome }}</span>{% endfor %}</div></div>
+<div class="card card-body">
+<form class="d-flex flex-wrap gap-2 mb-2"><h2 class="h6 me-auto">Agenda de {{ dia|date:"d/m/Y" }}</h2>
+<input type="date" name="data" value="{{ dia|date:'Y-m-d' }}" class="form-control w-auto"><button class="btn btn-outline-primary">Ver</button></form>
+<div class="table-responsive"><table class="table table-hover align-middle">
+<tr><th>Horário</th><th>Cliente</th><th>Procedimento</th><th>Profissional</th><th>Status</th></tr>
+{% for a in agenda %}<tr><td>{{ a.inicio|time:"H:i" }} às {{ a.fim|time:"H:i" }}</td>
+<td><a href="{% url 'detalhe' a.pk %}">{{ a.cliente }}</a></td><td>{{ a.servico }}</td><td>{{ a.profissional }}</td>
+<td>{{ a.get_status_display }}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">Nenhum agendamento neste dia.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

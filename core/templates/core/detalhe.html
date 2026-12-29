@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% block conteudo %}
+<h1 class="h4">Agendamento de {{ a.cliente }}</h1>
+<div class="row g-3"><div class="col-lg-7"><div class="card card-body">
+<dl><dt>Telefone</dt><dd>{{ a.cliente.telefone|default:"Não informado" }}</dd>
+<dt>Procedimento</dt><dd>{{ a.servico }}, R$ {{ a.valor }}</dd>
+<dt>Quando</dt><dd>{{ a.inicio|date:"d/m/Y H:i" }} às {{ a.fim|time:"H:i" }} com {{ a.profissional }}</dd>
+<dt>Registrado por</dt><dd>{{ a.criado_por|default:"Cliente, pela página online" }}</dd>
+<dt>Status</dt><dd>{{ a.get_status_display }}</dd>
+<dt>Pagamento</dt><dd>{% if pagamento %}Pago em {{ pagamento.get_forma_pagamento_display }}{% else %}Pendente{% endif %}</dd></dl>
+{% if a.status != "CANCELADO" %}
+<form method="post" action="{% url 'status' a.pk %}" class="d-flex flex-wrap gap-2">{% csrf_token %}
+{% if not pagamento %}<select name="forma_pagamento" class="form-select w-auto" aria-label="Forma de pagamento">{% for v, r in formas %}<option value="{{ v }}" {% if v == a.forma_prevista %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+<button name="acao" value="receber" class="btn btn-success">Confirmar pagamento</button>{% endif %}
+{% if a.status != "CONCLUIDO" %}<a class="btn btn-outline-secondary" href="{% url 'editar' a.pk %}">Editar</a>
+{% if a.status == "AGENDADO" %}<button name="acao" value="CONFIRMADO" class="btn btn-outline-primary">Confirmar presença</button>{% endif %}
+<button name="acao" value="concluir" class="btn btn-primary">Concluir</button>
+{% if not pagamento %}<button name="acao" value="CANCELADO" class="btn btn-outline-danger">Cancelar</button>{% endif %}{% endif %}
+</form>{% endif %}
+</div></div>
+{% if a.forma_prevista == "PIX" and not pagamento and a.status != "CANCELADO" %}<div class="col-lg-5"><div class="card card-body text-center qr">
+{% if qr %}<h2 class="h5">Pix de R$ {{ a.valor }}</h2><div>{{ qr|safe }}</div>
+<label class="small mt-2" for="c">Pix copia e cola</label><textarea id="c" class="form-control" rows="4" readonly>{{ copia }}</textarea>
+<p class="small mt-2">Confira o recebimento no app do banco antes de confirmar o pagamento.</p>
+{% else %}<p>Configure a variável PIX_CHAVE para gerar o QR Code.</p>{% endif %}
+</div></div>{% endif %}
+</div>
+{% endblock %}

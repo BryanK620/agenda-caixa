@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}
+{% block conteudo %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h4 text-capitalize">{{ titulo }}</h1>
+<a class="btn btn-primary" href="{% url 'cadastro_novo' tipo %}">Cadastrar</a></div>
+<div class="list-group">
+{% for i in itens %}<a class="list-group-item list-group-item-action" href="{% url 'cadastro_editar' tipo i.pk %}">{{ i.nome }}
+{% if tipo == "servicos" %}<span class="text-muted ms-2">{{ i.duracao }} min, R$ {{ i.preco }}</span>{% endif %}
+{% if not i.ativo %}<span class="badge text-bg-secondary">inativo</span>{% endif %}</a>
+{% empty %}<p class="text-muted">Nada cadastrado ainda.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block conteudo %}
+<h1 class="h4">Caixa de {{ dia|date:"d/m/Y" }}</h1>
+<form class="d-flex gap-2 mb-3"><input type="date" name="data" value="{{ dia|date:'Y-m-d' }}" class="form-control w-auto"><button class="btn btn-outline-secondary">Ver</button></form>
+<p class="fs-5">Entradas R$ {{ total.entradas }}, despesas R$ {{ total.despesas }}, <strong>saldo R$ {{ total.saldo }}</strong></p>
+<div class="row g-3">
+<div class="col-lg-8"><table class="table bg-white">
+{% for l in lancamentos %}<tr><td>{{ l.descricao }}</td><td>{{ l.get_forma_pagamento_display }}</td>
+<td class="text-end text-{% if l.tipo == 'DESPESA' %}danger{% else %}success{% endif %}">{% if l.tipo == 'DESPESA' %}-{% endif %}R$ {{ l.valor }}</td></tr>
+{% empty %}<tr><td class="text-muted">Sem lançamentos neste dia.</td></tr>{% endfor %}
+</table></div>
+{% if user.is_staff %}<div class="col-lg-4"><form method="post" class="card card-body">{% csrf_token %}<h2 class="h5">Lançar despesa</h2>{{ form.as_div }}
+<button class="btn btn-danger mt-3">Lançar despesa</button></form></div>{% endif %}
+</div>
+{% endblock %}

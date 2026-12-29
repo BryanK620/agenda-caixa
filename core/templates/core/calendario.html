@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block conteudo %}
+<div class="d-flex gap-2 align-items-center mb-3"><a class="btn btn-outline-secondary" href="?data={{ antes|date:'Y-m-d' }}" aria-label="Mês anterior">‹</a>
+<a class="btn btn-outline-secondary" href="?data={{ depois|date:'Y-m-d' }}" aria-label="Próximo mês">›</a><h1 class="h4 m-0">{{ mes|date:"F Y" }}</h1></div>
+<div class="table-responsive card"><table class="table table-bordered cal m-0">
+<tr><th>Dom</th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th><th>Sáb</th></tr>
+{% for semana in semanas %}<tr>{% for d, itens in semana %}<td>
+<a href="{% url 'dashboard' %}?data={{ d|date:'Y-m-d' }}" class="badge text-decoration-none {% if d == hoje %}text-bg-primary{% elif d.month == mes.month %}text-dark{% else %}text-muted{% endif %}">{{ d.day }}</a>
+{% for a in itens %}<a class="d-block badge text-start text-truncate mt-1 text-bg-light" href="{% url 'detalhe' a.pk %}">{{ a.inicio|time:"H:i" }} {{ a.cliente }}</a>{% endfor %}
+</td>{% endfor %}</tr>{% endfor %}
+</table></div>
+{% endblock %}

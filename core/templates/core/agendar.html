@@ -1,0 +1,24 @@
+{% extends "core/publico.html" %}
+{% block conteudo %}
+<h1 class="h3">Agende seu horário</h1>
+{% if erro %}<div class="alert alert-danger">{{ erro }}</div>{% endif %}
+<form class="card card-body mb-3">
+<label for="s">Serviço</label><select id="s" name="servico" class="form-select mb-2" required>
+{% for s in servicos %}<option value="{{ s.pk }}" {% if s == servico %}selected{% endif %}>{{ s.nome }}: R$ {{ s.preco }} ({{ s.duracao }} min)</option>{% endfor %}</select>
+<label for="p">Profissional</label><select id="p" name="profissional" class="form-select mb-3" required>
+{% for p in profissionais %}<option value="{{ p.pk }}" {% if p == prof %}selected{% endif %}>{{ p.nome }}</option>{% endfor %}</select>
+<button class="btn btn-outline-primary">Ver dias disponíveis</button></form>
+{% if servico and prof %}
+<div class="d-flex flex-wrap gap-2 mb-3">{% for d in dias %}
+<a class="btn btn-sm {% if d == dia %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?servico={{ servico.pk }}&profissional={{ prof.pk }}&data={{ d|date:'Y-m-d' }}">{{ d|date:"D d/m" }}</a>
+{% empty %}<p>Sem horários livres nos próximos 14 dias.</p>{% endfor %}</div>
+{% if horas %}<form method="post" class="card card-body">{% csrf_token %}
+<fieldset><legend class="h6">Horários em {{ dia|date:"d/m" }}</legend><div class="d-flex flex-wrap gap-2 mb-3">
+{% for h in horas %}<input type="radio" class="btn-check" name="horario" id="h{{ forloop.counter }}" value="{{ h.isoformat }}" required>
+<label class="btn btn-outline-success" for="h{{ forloop.counter }}">{{ h|time:"H:i" }}</label>{% endfor %}</div></fieldset>
+<input name="nome" class="form-control mb-2" placeholder="Seu nome" aria-label="Seu nome" maxlength="100" value="{{ dados.nome }}" required>
+<input name="telefone" type="tel" class="form-control mb-2" placeholder="Telefone com DDD" aria-label="Telefone com DDD" value="{{ dados.telefone }}" required>
+<select name="forma" class="form-select mb-3" aria-label="Forma de pagamento">{% for v, r in formas %}<option value="{{ v }}">{{ r }}</option>{% endfor %}</select>
+<button class="btn btn-success">Agendar</button></form>{% endif %}
+{% endif %}
+{% endblock %}
